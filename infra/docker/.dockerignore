@@ -1,0 +1,24 @@
+# Repo-root context for API/frontend image builds
+.git
+.github
+**/__pycache__
+**/*.pyc
+**/.venv
+**/node_modules
+**/dist
+**/coverage
+**/.pytest_cache
+**/.mypy_cache
+**/.ruff_cache
+**/.turbo
+agent-transcripts
+.cursor/projects
+**/*.md
+!backend/README.md
+!docs/engineering/docker-phase19.md
+frontend/dist
+databricks/.venv
+backend/.venv
+**/.env
+!**/.env.example
+!**/.env.compose

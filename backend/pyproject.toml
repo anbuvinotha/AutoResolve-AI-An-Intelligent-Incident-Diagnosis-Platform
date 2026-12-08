@@ -1,0 +1,107 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "autoresolve-api"
+version = "0.6.0"
+description = "AutoResolve AI FastAPI backend — incident diagnosis platform"
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "Proprietary" }
+authors = [{ name = "AutoResolve AI" }]
+dependencies = [
+  "fastapi>=0.115.0",
+  "uvicorn[standard]>=0.30.0",
+  "pydantic>=2.8.0",
+  "pydantic-settings>=2.4.0",
+  "sqlalchemy>=2.0.32",
+  "greenlet>=3.0.0",
+  "alembic>=1.13.2",
+  "psycopg[binary]>=3.2.1",
+  "python-jose[cryptography]>=3.3.0",
+  "passlib[argon2]>=1.7.4",
+  "email-validator>=2.2.0",
+  "httpx>=0.27.0",
+  "tenacity>=8.5.0",
+  "structlog>=24.4.0",
+  "prometheus_client>=0.20.0",
+]
+
+[project.optional-dependencies]
+dev = [
+  "pytest>=8.3.0",
+  "pytest-asyncio>=0.23.8",
+  "pytest-cov>=5.0.0",
+  "ruff>=0.6.0",
+  "mypy>=1.11.0",
+  "types-passlib>=1.7.7",
+  "httpx>=0.27.0",
+  "aiosqlite>=0.20.0",
+]
+mlflow = [
+  "mlflow>=2.14.0",
+]
+
+[project.scripts]
+autoresolve-api = "autoresolve.api.main:run"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "N", "ASYNC", "S", "RUF"]
+ignore = ["S101"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**/*.py" = ["S105", "S106"]
+"src/autoresolve/api/main.py" = ["S104"]
+"src/autoresolve/api/routes/**/*.py" = ["B008"]
+"src/autoresolve/infrastructure/databricks/incidents.py" = ["S608"]
+
+[tool.mypy]
+python_version = "3.11"
+strict = true
+warn_unreachable = true
+pretty = true
+packages = ["autoresolve"]
+mypy_path = "src"
+
+[[tool.mypy.overrides]]
+module = ["mlflow", "mlflow.*"]
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["tests"]
+pythonpath = ["src", "../databricks/src"]
+addopts = [
+  "--cov=autoresolve",
+  "--cov-report=term-missing:skip-covered",
+  "--cov-fail-under=70",
+]
+markers = [
+  "integration: tests that require external services or SQL backends",
+]
+
+[tool.coverage.run]
+branch = false
+source = ["autoresolve"]
+omit = [
+  "*/autoresolve/api/main.py",
+  "*/autoresolve/infrastructure/mlflow_tracking/client.py",
+]
+
+[tool.coverage.report]
+exclude_lines = [
+  "pragma: no cover",
+  "raise NotImplementedError",
+  "if TYPE_CHECKING:",
+]
+show_missing = true
+skip_covered = true

@@ -1,0 +1,2 @@
+{"message":"timeout connecting to payments-db","service":"checkout","level":"ERROR"}
+{"message":"retrying payment authorize","service":"checkout","level":"WARN"}

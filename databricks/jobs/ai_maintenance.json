@@ -1,0 +1,84 @@
+{
+  "name": "autoresolve-ai-maintenance",
+  "description": "Knowledge ingest (8) → embeddings (9) → vector sync (10).",
+  "max_concurrent_runs": 1,
+  "timeout_seconds": 7200,
+  "schedule": {
+    "quartz_cron_expression": "0 30 * * * ?",
+    "timezone_id": "UTC",
+    "pause_status": "PAUSED"
+  },
+  "tags": {
+    "project": "autoresolve-ai",
+    "layer": "ai",
+    "phase": "10"
+  },
+  "tasks": [
+    {
+      "task_key": "knowledge_ingest",
+      "description": "Curate gold.knowledge_base from RCA, approved docs, feedback candidates",
+      "notebook_task": {
+        "notebook_path": "/Repos/autoresolve/notebooks/knowledge_ingest",
+        "base_parameters": {
+          "env": "dev",
+          "docs_dir": "/Volumes/autoresolve_dev/ops/artifacts/knowledge_docs",
+          "min_rca_confidence": "0.55",
+          "catalog": "autoresolve_dev"
+        }
+      },
+      "job_cluster_key": "ai_job_cluster",
+      "timeout_seconds": 1800
+    },
+    {
+      "task_key": "embed_gold_corpus",
+      "description": "Chunk + embed approved knowledge and curated RCA into ai.embedding_documents",
+      "depends_on": [{ "task_key": "knowledge_ingest" }],
+      "notebook_task": {
+        "notebook_path": "/Repos/autoresolve/notebooks/embed_corpus",
+        "base_parameters": {
+          "env": "dev",
+          "embedding_model": "databricks-gte-large-en",
+          "embedding_version": "v1",
+          "embedding_dim": "1024",
+          "force_full_reembed": "false",
+          "prefer_http_embedder": "false",
+          "catalog": "autoresolve_dev"
+        }
+      },
+      "job_cluster_key": "ai_job_cluster",
+      "timeout_seconds": 3600
+    },
+    {
+      "task_key": "vector_search_sync",
+      "description": "Sync Vector Search index from ai.embedding_documents",
+      "depends_on": [{ "task_key": "embed_gold_corpus" }],
+      "notebook_task": {
+        "notebook_path": "/Repos/autoresolve/notebooks/vector_sync",
+        "base_parameters": {
+          "env": "dev",
+          "embedding_version": "v1",
+          "embedding_dim": "1024",
+          "dry_run": "true",
+          "trigger_sync": "false",
+          "catalog": "autoresolve_dev"
+        }
+      },
+      "job_cluster_key": "ai_job_cluster",
+      "timeout_seconds": 1800
+    }
+  ],
+  "job_clusters": [
+    {
+      "job_cluster_key": "ai_job_cluster",
+      "new_cluster": {
+        "spark_version": "15.4.x-scala2.12",
+        "node_type_id": "{{NODE_TYPE_ID}}",
+        "num_workers": 2,
+        "data_security_mode": "USER_ISOLATION",
+        "custom_tags": {
+          "project": "autoresolve-ai"
+        }
+      }
+    }
+  ]
+}

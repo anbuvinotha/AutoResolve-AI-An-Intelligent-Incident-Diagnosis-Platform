@@ -1,0 +1,2 @@
+-- Superseded by 001_catalog_and_schemas.sql (Phase 4).
+-- Kept for history; do not execute.

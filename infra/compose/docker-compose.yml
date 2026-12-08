@@ -1,0 +1,89 @@
+# AutoResolve AI — local/dev Compose stack (Phase 19)
+# Usage (from repo root):
+#   docker compose -f infra/compose/docker-compose.yml --env-file infra/compose/.env.compose up --build
+#
+# Services: postgres + api + frontend (offline — no Databricks required)
+
+name: autoresolve
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-autoresolve}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-autoresolve}
+      POSTGRES_DB: ${POSTGRES_DB:-autoresolve}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - autoresolve_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-autoresolve} -d ${POSTGRES_DB:-autoresolve}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+    networks:
+      - autoresolve
+
+  api:
+    build:
+      context: ../..
+      dockerfile: infra/docker/Dockerfile.api
+    image: autoresolve-api:local
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      APP_ENV: ${APP_ENV:-local}
+      APP_DEBUG: ${APP_DEBUG:-true}
+      API_PREFIX: /api/v1
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+      METRICS_ENABLED: "true"
+      HEALTH_CHECK_DATABRICKS: "false"
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-autoresolve}:${POSTGRES_PASSWORD:-autoresolve}@postgres:5432/${POSTGRES_DB:-autoresolve}
+      PERSISTENCE_BACKEND: sql
+      INCIDENT_BACKEND: ${INCIDENT_BACKEND:-memory}
+      VECTOR_BACKEND: ${VECTOR_BACKEND:-memory}
+      LLM_BACKEND: ${LLM_BACKEND:-heuristic}
+      MLFLOW_BACKEND: ${MLFLOW_BACKEND:-memory}
+      JWT_SECRET_KEY: ${JWT_SECRET_KEY:-CHANGE_ME_IN_PRODUCTION_DOCKER}
+      JWT_ALGORITHM: HS256
+      JWT_ACCESS_TOKEN_EXPIRE_MINUTES: "30"
+      JWT_REFRESH_TOKEN_EXPIRE_DAYS: "7"
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:8080,http://localhost:5173}
+      DIAGNOSIS_MAX_WORKERS: ${DIAGNOSIS_MAX_WORKERS:-4}
+      RUN_MIGRATIONS: ${RUN_MIGRATIONS:-true}
+      DB_WAIT_SECONDS: "60"
+    ports:
+      - "${API_PORT:-8000}:8000"
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8000/health/ready"]
+      interval: 15s
+      timeout: 5s
+      retries: 8
+      start_period: 40s
+    networks:
+      - autoresolve
+
+  frontend:
+    build:
+      context: ../..
+      dockerfile: infra/docker/Dockerfile.frontend
+      args:
+        VITE_API_BASE_URL: ${VITE_API_BASE_URL:-}
+    image: autoresolve-frontend:local
+    depends_on:
+      api:
+        condition: service_healthy
+    ports:
+      - "${FRONTEND_PORT:-8080}:80"
+    networks:
+      - autoresolve
+
+volumes:
+  autoresolve_pgdata:
+
+networks:
+  autoresolve:
+    driver: bridge

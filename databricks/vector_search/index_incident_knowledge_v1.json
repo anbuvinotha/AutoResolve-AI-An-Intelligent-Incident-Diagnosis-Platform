@@ -1,0 +1,46 @@
+{
+  "name": "autoresolve_dev_incident_knowledge_v1",
+  "description": "Delta-sync Vector Search index over ai.embedding_documents for incident RAG",
+  "env": "dev",
+  "endpoint_name": "autoresolve_dev_vs_endpoint",
+  "source_table": "autoresolve_dev.ai.embedding_documents",
+  "primary_key": "doc_id",
+  "embedding_column": "embedding",
+  "embedding_dimension": 1024,
+  "embedding_version_filter": "v1",
+  "sync_mode": "TRIGGERED",
+  "pipeline_type": "TRIGGERED",
+  "columns_to_sync": [
+    "doc_id",
+    "source_type",
+    "source_id",
+    "chunk_index",
+    "text",
+    "content_hash",
+    "embedding",
+    "embedding_model",
+    "embedding_version",
+    "embedding_dim",
+    "service_id",
+    "environment",
+    "severity",
+    "approved",
+    "incident_id",
+    "metadata",
+    "source_updated_at",
+    "embedded_at",
+    "_batch_id"
+  ],
+  "default_filters": {
+    "embedding_version": "v1"
+  },
+  "supported_filters": [
+    "service_id",
+    "environment",
+    "severity",
+    "approved",
+    "source_type",
+    "embedding_version",
+    "incident_id"
+  ]
+}

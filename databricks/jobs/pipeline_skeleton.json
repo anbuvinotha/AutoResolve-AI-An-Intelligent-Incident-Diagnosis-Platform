@@ -1,0 +1,10 @@
+{
+  "name": "autoresolve-pipeline-skeleton",
+  "description": "Deprecated alias — use medallion_orchestration.json and ai_maintenance.json",
+  "tasks": [],
+  "deprecated": true,
+  "replacement": [
+    "medallion_orchestration.json",
+    "ai_maintenance.json"
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "doc_id": "generic-rollforward-checklist",
+  "title": "Safe roll-forward checklist",
+  "body": "1. Confirm canary metrics.\n2. Expand to 25%/50%/100%.\n3. Watch error budget burn for 15 minutes.",
+  "service_id": null,
+  "environment": null,
+  "tags": ["deployment", "checklist"]
+}
