@@ -55,9 +55,9 @@ All planned phases **1–22** are **COMPLETE** (offline-complete where cloud cre
 
 ## Architecture (summary)
 
-```
+```text
 Bronze (raw) → Silver (clean/correlate) → Gold (incidents/RCA/knowledge)
-    → Embeddings → Vector Search → RAG → LLM Diagnosis → FastAPI → React
+   → Embeddings → Vector Search → RAG → LLM Diagnosis → FastAPI → React
 ```
 
 ## Working on this repository
@@ -75,9 +75,9 @@ Bronze (raw) → Silver (clean/correlate) → Gold (incidents/RCA/knowledge)
 docker compose -f infra/compose/docker-compose.yml --env-file infra/compose/.env.compose up --build
 ```
 
-- UI: http://localhost:8080  
-- API: http://localhost:8000  
-- Details: [`docs/engineering/docker-phase19.md`](docs/engineering/docker-phase19.md)  
+- UI: http://localhost:8080
+- API: http://localhost:8000
+- Details: [`docs/engineering/docker-phase19.md`](docs/engineering/docker-phase19.md)
 - Deploy / migrate / rollback: [`docs/engineering/deployment-phase22.md`](docs/engineering/deployment-phase22.md)
 
 ### Local venv / npm
